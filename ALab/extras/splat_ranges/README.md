@@ -41,6 +41,12 @@ against frames of the original.
 `lfs_probe.bin` was a 64-byte test of whether this fork accepts new Git LFS
 objects; it does. It is not part of the capture.
 
+Git LFS in a fork is billed to the parent repository's owner: GitHub counts
+the storage of an LFS object pushed to a fork, and every download of it,
+against the root of the repository network
+([GitHub's documentation](https://docs.github.com/en/repositories/working-with-files/managing-large-files/collaboration-with-git-large-file-storage)).
+Do not point a viewer that others use at `alab_sdr_splat_ranged_sh.usdc` here.
+
 ## Make them again
 
 ```bash
