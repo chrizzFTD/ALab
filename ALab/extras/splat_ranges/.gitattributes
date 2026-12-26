@@ -1,1 +1,5 @@
+# The geometry and the index are a plain git file: a viewer that streams them
+# reads their size from the repository listing, where an LFS file has its pointer's.
+*.usdc filter=lfs diff=lfs merge=lfs -text
+alab_sdr_splat_ranged.usdc !filter !diff !merge binary
 *.bin filter=lfs diff=lfs merge=lfs -text
