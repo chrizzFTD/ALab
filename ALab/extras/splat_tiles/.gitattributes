@@ -1,0 +1,3 @@
+# Plain git files, not Git LFS: a viewer that streams the tiles reads their
+# sizes from the repository's listing, where an LFS file has its pointer's.
+*.usdc !filter !diff !merge binary
