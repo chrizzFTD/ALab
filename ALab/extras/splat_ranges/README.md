@@ -54,3 +54,12 @@ The geometry file is a plain git file (`.gitattributes`): a viewer that reads
 sizes from the repository's listing would see an LFS file as its pointer's
 size. The harmonics are over GitHub's 100 MB limit for a plain file, so they are
 in LFS.
+
+## The tiles' index
+
+`tiles_index.json` describes the 428 tiles of `../splat_tiles` (on the fork's
+branch `claude/confident-bohr-9sc3po`, commit `0e5f220`): for each, its splats,
+level, middle, the box of its centres between the 3rd and 97th percentiles, its
+summed opacity times area, and its file's size. It lets a viewer rank and evict
+the tiles exactly as it ranks the chunks of the sorted prim, so that the two
+layouts can be compared with the same pool, ranking and eviction.
