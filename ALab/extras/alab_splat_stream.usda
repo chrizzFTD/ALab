@@ -1,0 +1,24 @@
+#usda 1.0
+(
+    doc = "ALab's SDR splat capture, ordered to be read by byte ranges. See splat_stream/README.md."
+    metersPerUnit = 0.01
+    upAxis = "Y"
+    defaultPrim = "root"
+)
+
+def Xform "root"
+{
+    def Xform "alab_splat_hrc"
+    {
+        matrix4d xformOp:transform:transform1 = ( (156.62323975946586, -14.504396813283966, 14.925925108068377, 0), (13.835221110785671, -12.091359437091958, -156.92796335828334, 0), (15.548228968745558, 156.86752850748252, -10.715926273058074, 0), (68.63612747192383, 139.93829154968262, 112.14171981811523, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform:transform1"]
+
+        def ParticleField3DGaussianSplat "alab_splat" (
+            prepend references = @./splat_stream/index.usdc@
+            prepend payload = [@./splat_stream/base.usdc@, @./splat_stream/harmonics_2.usdc@, @./splat_stream/harmonics_1.usdc@, @./splat_stream/harmonics_0.usdc@, @./splat_stream/coarse.usdc@]
+        )
+        {
+            float3[] extent = [(-5.79029, -6.6805, -6.0649), (4.28813, 2.77731, 2.8429)]
+        }
+    }
+}

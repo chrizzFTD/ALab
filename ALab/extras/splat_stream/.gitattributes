@@ -1,0 +1,3 @@
+# Plain git files, not Git LFS: LFS of a fork is charged to the repository it
+# was forked from.
+*.usdc !filter !diff !merge binary
