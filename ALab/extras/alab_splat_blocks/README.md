@@ -13,8 +13,12 @@ reviewed or endorsed them.
 
 - ALab's own files are as published. `alab_splat_blocks.usda` has them as its
   sublayer and adds attributes under `ranges:`, which say where each block is,
-  and the type and `extent` of the field. An application that does not know them draws
-  the original.
+  and the type and `extent` of the field. An application that does not know them
+  draws the original.
+- `alab_splat_blocks.proxy.usdc` has 20,016 splats made for this folder, 144 for
+  each place, which stand for the field while it loads. They are the field's
+  `proxyPrim`. The field has `purpose = "render"` for that, so an application that
+  draws only the purpose `default` or `proxy` does not draw the original.
 - The two `.blocks` files are a copy of the field's 2,274,589 splats, in another
   order: cut into 139 places and sorted there by opacity times size. The chunks
   of all places take turns.

@@ -1,0 +1,2 @@
+# Plain git: LFS of a fork is charged to the repository it was forked from.
+*.usdc !filter !diff !merge -text
