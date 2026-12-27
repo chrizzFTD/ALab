@@ -40,9 +40,14 @@ specified in costa's
   field along its longest side, each place sorted by opacity times size and
   cut into chunks of 2,048. The first chunk of every place comes first, then
   the second, and so on.
+- **A proxy, new:** `*.proxy.usdc` (2.8 MB) holds 50,000 splats, each merged
+  from about 45 of the field's splats of one place, which a viewer draws where
+  a place has no block yet.
 - `alab_splat_with_camera.ranges.usda` is new: it applies the codeless schema
   `ParticleFieldRangesAPI` to `/root/alab_splat_hrc/alab_splat` and holds the
-  index in its `ranges:*` attributes.
+  index in its `ranges:*` attributes. It gives the field the purpose `render`
+  and adds `/root/alab_splat_hrc/alab_splat_proxy`, of purpose `proxy`, which
+  the field names with `proxyPrim`.
 
 ALab's own files are as published.
 
