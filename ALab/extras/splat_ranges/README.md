@@ -30,15 +30,16 @@ specified in costa's
   2,048 splats, rotations to 10 bits a component, scales to 4.4 % steps,
   opacities and harmonics to 8 bits, colors to 1/256. Drawn through
   `/camera/camera` at times 1, 300 and 547, costa's frames of the blocks
-  measure 53.5 to 53.8 dB against frames of the field they were made from.
+  measure 53.8 to 54.2 dB against frames of the field they were made from.
 - **Made from the copy on this fork's `claude/youthful-hawking-ihupdf` branch**
   (`splat_stream/`), not from the LFS file: its positions are floats as in
   the original and the rest halves, and its frames measure 61 to 63 dB
   against the original's (see that branch's README). So these blocks are a
   copy of a copy.
 - **Another order:** the splats are cut into places of 16,384 by halving the
-  field along its longest side, each place sorted by opacity times size and
-  cut into chunks of 2,048. The first chunk of every place comes first, then
+  field along its longest side, stray splats far from the rest set apart in
+  places of their own, each place sorted by opacity times size and cut into
+  chunks of 2,048. The first chunk of every place comes first, then
   the second, and so on.
 - **A proxy, new:** `*.proxy.usdc` (2.8 MB) holds 50,000 splats, each merged
   from about 45 of the field's splats of one place, which a viewer draws where
