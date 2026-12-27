@@ -15,7 +15,7 @@ over "root"
 {
     over "alab_splat_hrc"
     {
-        over "alab_splat" (
+        over ParticleField3DGaussianSplat "alab_splat" (
             prepend apiSchemas = ["ParticleFieldRangesAPI"]
         )
         {

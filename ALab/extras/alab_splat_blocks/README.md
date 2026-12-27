@@ -13,7 +13,7 @@ reviewed or endorsed them.
 
 - ALab's own files are as published. `alab_splat_blocks.usda` has them as its
   sublayer and adds attributes under `ranges:`, which say where each block is,
-  and the `extent` of the field. An application that does not know them draws
+  and the type and `extent` of the field. An application that does not know them draws
   the original.
 - The two `.blocks` files are a copy of the field's 2,274,589 splats, in another
   order: cut into 139 places and sorted there by opacity times size. The chunks
