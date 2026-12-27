@@ -18,16 +18,15 @@ reviewed or endorsed them.
   region, and so on.
 - Positions are floats as in the original. The other numbers are halves
   instead of floats. Scales are absolute and rotations have unit length.
-- One file of 537 MB is six files of 298 MB in all. `base.usdc` has the
+- One file of 537 MB is five files of 296 MB in all. `base.usdc` has the
   geometry, `harmonics_*.usdc` the harmonics. GitHub takes no file over
   100 MB, so the harmonics are in three: a dense array, and two array edits
   that make it longer. Reading those needs OpenUSD 25.11 or later.
 - Custom attributes under `splatStream:` are new. `firstHarmonich` repeats the
   first harmonic of every splat, so that color can be read without the other
-  15. `coarse:*` is 50,000 splats merged from the field's, to be drawn where
-  nothing is loaded. The others, in `index.usdc`, say where in which file each
-  chunk is, what box it is in, and what its bytes check to. An application that
-  does not know them draws the field without them.
+  15. The others, in `index.usdc`, say where in which file each chunk is, what
+  box it is in, and what its bytes check to. An application that does not know
+  them draws the field without them.
 - `../alab_splat_stream.usda` stands in for `../alab_splat.usda`. It has only
   the SDR capture: no variants.
 

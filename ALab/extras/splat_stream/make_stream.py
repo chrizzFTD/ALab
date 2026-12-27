@@ -3,9 +3,9 @@
     python make_stream.py <alab_sdr_splat.usdc> <output directory>
 
 Needs usd-core (26.03 or later) and numpy. Writes `base.usdc`,
-`harmonics_0.usdc` and so on, `coarse.usdc` and `index.usdc`, and
-`../alab_splat_stream.usda`, whose one ParticleField3DGaussianSplat prim has
-them as payloads and a reference.
+`harmonics_0.usdc` and so on and `index.usdc`, and `../alab_splat_stream.usda`,
+whose one ParticleField3DGaussianSplat prim has them as payloads and a
+reference.
 
 GitHub takes no file over 100 MB, and the harmonics are 218 MB. So the first
 harmonics file holds the start of the array, and each other one an array edit
@@ -17,7 +17,6 @@ the second of every region, and so on.
 """
 
 import hashlib
-import heapq
 import os
 import sys
 import zlib
@@ -27,7 +26,6 @@ from pxr import Sdf, Usd, UsdVol, Vt
 
 CHUNK = 2048
 REGION_CHUNKS = 8
-COARSE = 50_000
 # Files the harmonics are split over.
 PARTS = int(os.environ.get("PARTS", 3))
 NS = "splatStream:"
@@ -52,61 +50,6 @@ def split(positions, splats, most):
     middle = int(np.ceil(np.ceil(len(splats) / most) / 2)) * most
     order = np.argpartition(inside[:, axis], min(middle, len(splats) - 1))
     return split(positions, splats[order[:middle]], most) + split(positions, splats[order[middle:]], most)
-
-
-def coarse_field(regions, positions, scales, quats, base, weight):
-    """`COARSE` splats, each with the moments of a group of splats of one region."""
-    def moments(q):
-        g = weight[q]
-        mean = (positions[q] * g[:, None]).sum(0) / g.sum()
-        return ((positions[q] - mean) ** 2 * g[:, None]).sum(0), mean
-
-    heap = []
-    for region, q in enumerate(regions):
-        spread, mean = moments(q)
-        heapq.heappush(heap, (-spread.sum(), len(heap), q, region, spread, mean))
-    serial = len(heap)
-    while len(heap) < COARSE:
-        _, _, q, region, spread, mean = heapq.heappop(heap)
-        axis = np.argmax(spread)
-        side = positions[q, axis] < mean[axis]
-        for part in (q[side], q[~side]):
-            spread, mean = moments(part)
-            heapq.heappush(heap, (-spread.sum() if len(part) > 1 else 0.0, serial, part, region, spread, mean))
-            serial += 1
-    heap.sort(key=lambda group: group[3])
-    label = np.empty(len(positions), int)
-    for number, group in enumerate(heap):
-        label[group[2]] = number
-    x, y, z, w = quats.T
-    axes = np.stack(
-        [1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w),
-         2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w),
-         2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y)], 1,
-    ).reshape(-1, 3, 3) * scales[:, :, None]
-    total = np.bincount(label, weight, COARSE)
-    average = lambda v: np.stack([np.bincount(label, weight * c, COARSE) for c in v.reshape(len(v), -1).T], 1) / total[:, None]
-    center = average(positions)
-    off = positions - center[label]
-    covariance = average(np.einsum("nki,nkj->nij", axes, axes) + np.einsum("ni,nj->nij", off, off)).reshape(-1, 3, 3)
-    size, turn = np.linalg.eigh(covariance)
-    size = np.sqrt(np.maximum(size, 1e-12))
-    turn *= np.where(np.linalg.det(turn) < 0, -1, 1)[:, None, None]
-    m = turn
-    q = np.empty((COARSE, 4))
-    k = np.argmax(np.stack([m[:, 0, 0], m[:, 1, 1], m[:, 2, 2], np.trace(m, axis1=1, axis2=2)], 1), 1)
-    for a in range(3):
-        i = k == a
-        b, c = (a + 1) % 3, (a + 2) % 3
-        q[i, a] = 1 + m[i, a, a] - m[i, b, b] - m[i, c, c]
-        q[i, b] = m[i, b, a] + m[i, a, b]
-        q[i, c] = m[i, c, a] + m[i, a, c]
-        q[i, 3] = m[i, c, b] - m[i, b, c]
-    i = k == 3
-    q[i] = np.stack([m[i, 2, 1] - m[i, 1, 2], m[i, 0, 2] - m[i, 2, 0], m[i, 1, 0] - m[i, 0, 1], 1 + np.trace(m[i], axis1=1, axis2=2)], 1)
-    q /= np.linalg.norm(q, axis=1, keepdims=True)
-    opacity = np.minimum(total / (size[:, 1] * size[:, 2]), 1)
-    return np.array([g[3] for g in heap]), center, size, q, opacity, average(base)
 
 
 def layer(path, specifier, attributes):
@@ -200,16 +143,6 @@ def main(source, out):
             with open(name, "r+b") as crate:
                 crate.seek(at)
                 crate.write(numbers.tobytes())
-    region, center, size, turn, opacity, color = coarse_field([np.concatenate([c[2] for c in chunks if c[1] == r]) for r in range(len(regions))],
-                                                              place, scales.astype(np.float64), quats.astype(np.float64), harmonics[:, :3].astype(np.float64), weight)
-    layer(os.path.join(out, "coarse.usdc"), Sdf.SpecifierOver, [
-        (NS + "coarse:positionsh", names.Half3Array, Vt.Vec3hArray.FromNumpy(half(center))),
-        (NS + "coarse:orientationsh", names.QuathArray, quath(turn)),
-        (NS + "coarse:scalesh", names.Half3Array, Vt.Vec3hArray.FromNumpy(half(size))),
-        (NS + "coarse:opacitiesh", names.HalfArray, Vt.HalfArray.FromNumpy(half(opacity))),
-        (NS + "coarse:firstHarmonich", names.Half3Array, Vt.Vec3hArray.FromNumpy(half(color))),
-        (NS + "coarse:regionCounts", names.IntArray, Vt.IntArray.FromNumpy(np.bincount(region, minlength=len(regions)).astype(np.int32))),
-    ])
 
     # The index. A row for each array, or part of one, in a file: the file, the
     # chunk it begins with, where its numbers begin, and the bytes of a splat.
@@ -234,7 +167,6 @@ def main(source, out):
         (NS + "files", names.AssetArray, Sdf.AssetPathArray([Sdf.AssetPath(f"./{f}.usdc") for f in files])),
         (NS + "fileSizes", names.Int64Array, Vt.Int64Array([os.path.getsize(path(f)) for f in files])),
         (NS + "fileDigests", names.StringArray, Vt.StringArray(digests)),
-        (NS + "coarse", names.Asset, Sdf.AssetPath("./coarse.usdc")),
         (NS + "arrays", names.TokenArray, Vt.TokenArray([row[0] for row in rows])),
         (NS + "arrayFiles", names.IntArray, Vt.IntArray([row[1] for row in rows])),
         (NS + "arrayFirstChunks", names.IntArray, Vt.IntArray([row[2] for row in rows])),
@@ -267,7 +199,7 @@ def Xform "root"
 
         def ParticleField3DGaussianSplat "alab_splat" (
             prepend references = @./{folder}/index.usdc@
-            prepend payload = [@./{folder}/base.usdc@, {harmonics}, @./{folder}/coarse.usdc@]
+            prepend payload = [@./{folder}/base.usdc@, {harmonics}]
         )
         {{
             float3[] extent = [({low}), ({high})]

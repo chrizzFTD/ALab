@@ -15,7 +15,7 @@ def Xform "root"
 
         def ParticleField3DGaussianSplat "alab_splat" (
             prepend references = @./splat_stream/index.usdc@
-            prepend payload = [@./splat_stream/base.usdc@, @./splat_stream/harmonics_2.usdc@, @./splat_stream/harmonics_1.usdc@, @./splat_stream/harmonics_0.usdc@, @./splat_stream/coarse.usdc@]
+            prepend payload = [@./splat_stream/base.usdc@, @./splat_stream/harmonics_2.usdc@, @./splat_stream/harmonics_1.usdc@, @./splat_stream/harmonics_0.usdc@]
         )
         {
             float3[] extent = [(-5.79029, -6.6805, -6.0649), (4.28813, 2.77731, 2.8429)]
