@@ -15,13 +15,14 @@ reviewed or endorsed them.
   sublayer and adds attributes under `ranges:`, which say where each block is,
   and the type and `extent` of the field. An application that does not know them
   draws the original.
-- `alab_splat_blocks.proxy.usdc` has 20,016 splats made for this folder, 144 for
+- `alab_splat_blocks.proxy.usdc` has 21,456 splats made for this folder, 144 for
   each place, which stand for the field while it loads. They are the field's
   `proxyPrim`. The field has `purpose = "render"` for that, so an application that
   draws only the purpose `default` or `proxy` does not draw the original.
-- The two `.blocks` files are a copy of the field's 2,274,589 splats, in another
-  order: cut into 139 places and sorted there by opacity times size. The chunks
-  of all places take turns.
+- The eleven `.blocks` files are a copy of the field's 2,274,589 splats, in
+  another order: cut into 149 places and sorted there by opacity times size. The
+  chunks of all places take turns. No file is over 10 MB, as a CDN may fetch all
+  of one before it answers for a part.
 - The copy is lossy. A position is rounded to a sixteenth of the size of the
   smaller splats around it, a scale to a sixteenth of an octave, opacity and
   higher harmonics to 8 bits, the numbers of a rotation to 10 and the first
